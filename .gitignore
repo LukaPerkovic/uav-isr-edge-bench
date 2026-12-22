@@ -1,3 +1,23 @@
+# Datasets & Imagery
+data/
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.zip
+*.tar.gz
+
+# Model weights & compiled engines
+weights/
+*.pth
+*.pt
+*.onnx
+*.engine
+*.plan
+*.cache
+
+
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
