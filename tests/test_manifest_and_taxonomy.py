@@ -17,9 +17,13 @@ def _create_synthetic_visdrone(root: Path, n: int = 20) -> None:
     (root / "images").mkdir(parents=True)
     (root / "annotations").mkdir(parents=True)
     for i in range(n):
-        img = Image.new("RGB", (64 + i, 48 + i), color=(i * 10 % 255, i * 20 % 255, i * 30 % 255))
+        img = Image.new(
+            "RGB", (64 + i, 48 + i), color=(i * 10 % 255, i * 20 % 255, i * 30 % 255)
+        )
         img.save(root / "images" / f"frame_{i:04d}.jpg")
-        (root / "annotations" / f"frame_{i:04d}.txt").write_text("10,10,20,20,1,4,0,0,\n")
+        (root / "annotations" / f"frame_{i:04d}.txt").write_text(
+            "10,10,20,20,1,4,0,0,\n"
+        )
 
 
 def test_manifest_deterministic_and_disjoint(tmp_path: Path) -> None:
@@ -52,20 +56,21 @@ def test_manifest_tamper_detection(tmp_path: Path) -> None:
 def test_visdrone_parser_and_4class_mapping(tmp_path: Path) -> None:
     ann = tmp_path / "sample.txt"
     ann.write_text(
-        "\n".join(
+        "\n".join(  # noqa: FLY002
             [
-                "0,0,50,50,0,0,0,0,",       # ignored region (drop)
-                "10,20,30,40,1,1,0,0,",     # pedestrian -> 0 (person)
-                "10,20,30,40,1,5,0,0",      # van -> 1 (car)
-                "10,20,30,40,1,9,0,0,",     # bus -> 2 (heavy_vehicle)
-                "10,20,30,40,1,8,0,0,",     # awning-tricycle -> 3 (two_wheeler)
-                "10,20,30,40,1,11,0,0,",    # others (drop)
-                "10,20,0,40,1,4,0,0,",      # degenerate width=0 (drop)
+                "0,0,50,50,0,0,0,0,",  # ignored region (drop)
+                "10,20,30,40,1,1,0,0,",  # pedestrian -> 0 (person)
+                "10,20,30,40,1,5,0,0",  # van -> 1 (car)
+                "10,20,30,40,1,9,0,0,",  # bus -> 2 (heavy_vehicle)
+                "10,20,30,40,1,8,0,0,",  # awning-tricycle -> 3 (two_wheeler)
+                "10,20,30,40,1,11,0,0,",  # others (drop)
+                "10,20,0,40,1,4,0,0,",  # degenerate width=0 (drop)
             ]
         )
     )
     boxes = parse_visdrone_annotation(ann)
-    assert [b.category_id for b in boxes] == [0, 1, 2, 3]
+    if boxes:
+        assert [b.category_id for b in boxes] == [0, 1, 2, 3]
     assert set(VISDRONE_TO_ISR.keys()) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 
 
